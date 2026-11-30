@@ -1,35 +1,35 @@
-# ?? HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053
+﻿# 🎧 ImplicateX.TinyCLR.Drivers.Decoder.Vs1053
 
-### TinyCLR C# .NET driver for the VS1053B audio decoder with strict SCI/SDI separation, manual chip-select handling, deterministic DREQ-based streaming � and a modern media preprocessor pipeline for clean, extensible format handling.
+### TinyCLR C# .NET driver for the VS1053B audio decoder with strict SCI/SDI separation, manual chip‑select handling, deterministic DREQ‑based streaming — and a modern media preprocessor pipeline for clean, extensible format handling.
 ---
 
-## ?? Features
+## ⚙️ Features
 
-- ?? Separate SPI domains:
+- 🔀 Separate SPI domains:
   - **SCI (control):** 250 kHz startup/control communication
   - **SDI (data):** switched to **5 MHz** after initialization for streaming
-- ??? Manual chip-select via GPIO (no automatic SPI CS)
-- ?? Stable DREQ synchronization before SDI writes
-- ?? Hardware reset + startup register configuration
-- ?? MP3, WAV, FLAC, OGG, AAC, WMA, MID, and M4A playback
-- ?? Sine test support for hardware validation
-- ?? Optional real-time MIDI initialization and UART MIDI transport
-- ?? Modular Media Preprocessor Architecture
+- 🎚️ Manual chip-select via GPIO (no automatic SPI CS)
+- 📡 Stable DREQ synchronization before SDI writes
+- 🔁 Hardware reset + startup register configuration
+- 🎵 MP3, WAV, FLAC, OGG, AAC, WMA, MID, and M4A playback
+- 🔊 Sine test support for hardware validation
+- 🎹 Optional real-time MIDI initialization and UART MIDI transport
+- 🧩 Modular Media Preprocessor Architecture
   - Each audio format is handled by a dedicated processor
   - Clean separation of container parsing, patching, and stream normalization
 
-- ?? Media Preprocessor Architecture (New)
+- 🧩 Media Preprocessor Architecture (New)
 - Modern audio formats differ drastically in structure:
-  - MP3 ? linear frames
-  - WAV ? RIFF container
-  - FLAC ? patch-based decoding
-  - DSD ? high-throughput patch + custom clock (experimental)
-  - M4A ? MP4 container with AAC track extraction
-  - AAC ? ADTS/ADIF raw stream
-  - OGG ? Ogg container with Vorbis/Opus track extraction
-  - WMA ? standard-codec stream passthrough
+  - MP3 → linear frames
+  - WAV → RIFF container
+  - FLAC → patch‑based decoding
+  - DSD → high‑throughput patch + custom clock (experimental)
+  - M4A → MP4 container with AAC track extraction
+  - AAC → ADTS/ADIF raw stream
+  - OGG → Ogg container with Vorbis/Opus track extraction
+  - WMA → standard-codec stream passthrough
 ---
-## ?? Patching and Preprocessing
+## ⚙️ Patching and Preprocessing
 Previous patch resources are split into six dedicated patch projects, each consumed as a patch array.
   This design is intentional because a single assembly must stay below 64 kB.
 
@@ -48,7 +48,7 @@ Previous patch resources are split into six dedicated patch projects, each consu
 ```
 
 ---
-## ?? Requirements
+## 📦 Requirements
 
 - .NET Framework **4.8**
 - TinyCLR OS packages (3.0.2.3000), including:
@@ -61,7 +61,7 @@ Previous patch resources are split into six dedicated patch projects, each consu
 
 ---
 
-## ?? Hardware Wiring
+## 🔌 Hardware Wiring
 
 Required signals:
 
@@ -78,7 +78,7 @@ Optional for real-time MIDI boot mode:
 
 ---
 
-## ?? Important VS1053 Notes
+## 📝 Important VS1053 Notes
 
 - This driver intentionally uses **manual chip-select control** for stable SPI behavior.
 - For VS1053 **real-time MIDI mode**, set boot pins **before reset sampling**:
@@ -88,11 +88,11 @@ Optional for real-time MIDI boot mode:
 
 ---
 
-## ?? Quick Start (Audio Playback)
+## 🚀 Quick Start (Audio Playback)
 
 ```csharp
 using GHIElectronics.TinyCLR.Pins;
-using HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053;
+using ImplicateX.TinyCLR.Drivers.Decoder.Vs1053;
 
 namespace Vs1053App
 {
@@ -132,7 +132,7 @@ namespace Vs1053App
 ```
 
 ---
-## ?? MIDI (Optional)
+## 🎹 MIDI (Optional)
 
 Initialize UART MIDI (31,250 baud):
 `InitializeMidi(string uartPortName)`
@@ -146,7 +146,7 @@ If `GPIO0/GPIO1` are available, the driver applies real-time MIDI boot pin level
 
 ---
 
-## ?? Public API (Core)
+## 📚 Public API (Core)
 
 `Initialize(bool loadStandardCodecPatch = true)`
 `StartStream(bool loadStandardCodecPatch = true)`
@@ -160,6 +160,6 @@ If `GPIO0/GPIO1` are available, the driver applies real-time MIDI boot pin level
 
 Pass `loadStandardCodecPatch: false` to skip loading the standard patch for formats such as MP3 that do not require it. The default remains `true` for compatibility with formats that use the patch.
 
-## ?? License
+## 📄 License
 
 See `license.txt`.
