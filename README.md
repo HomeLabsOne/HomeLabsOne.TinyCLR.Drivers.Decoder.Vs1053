@@ -1,4 +1,4 @@
-﻿# 🎧 ImplicateX.TinyCLR.Drivers.Decoder.Vs1053
+﻿# 🎧 HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053
 
 ### TinyCLR C# .NET driver for the VS1053B audio decoder with strict SCI/SDI separation, manual chip‑select handling, deterministic DREQ‑based streaming — and a modern media preprocessor pipeline for clean, extensible format handling.
 ---
@@ -92,7 +92,7 @@ Optional for real-time MIDI boot mode:
 
 ```csharp
 using GHIElectronics.TinyCLR.Pins;
-using ImplicateX.TinyCLR.Drivers.Decoder.Vs1053;
+using HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053;
 
 namespace Vs1053App
 {
