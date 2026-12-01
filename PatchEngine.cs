@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using HomeLabsOne.TinyCLR.Drivers.Decoder.Patch;
+//using HomeLabsOne.TinyCLR.Drivers.Decoder.Patch;
 
 namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 {
@@ -51,12 +51,12 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 			{
 				ushort[] pluginData = patchType switch
 				{
-					PatchType.StandardCodec => Standard.Data,
+					//PatchType.StandardCodec => Standard.Data,
 					//PatchType.Dsd => Dsd.Data,
 					//PatchType.Flac => Flac.Data,
-					PatchType.Latm => Latm.Data,
+					//PatchType.Latm => Latm.Data,
 					//PatchType.FlacLatm => FlacLatm.Data,
-					PatchType.Pitch => Pitch.Data,
+					//PatchType.Pitch => Pitch.Data,
 					_ => throw new NotSupportedException( $"Patch type '{patchType}' is currently not embedded as resource." ),
 				};
 
