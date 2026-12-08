@@ -158,7 +158,7 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		private const int FileAudioWriteChunkSize = 32;
 		private readonly object fileAudioControlSync = new();
 		private readonly object fileAudioBufferSync = new();
-		private readonly byte[] fileAudioRingBuffer = new byte[ FileAudioRingBufferSize ];
+		private byte[] fileAudioRingBuffer = null!;
 		private int fileAudioWritePosition;
 		private int fileAudioReadPosition;
 		private int fileAudioBufferedBytes;

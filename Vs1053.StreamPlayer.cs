@@ -86,6 +86,15 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 			}
 		}
 
+		/// <summary>Raised after both buffered playback workers have completed.</summary>
+		public event Action BufferedStreamCompleted = null!;
+
+		/// <summary>Gets whether buffered playback is active or still stopping.</summary>
+		public bool IsBufferedStreamActive
+		{
+			get { lock( this.fileAudioControlSync ) return this.isFileAudioStreaming; }
+		}
+
 		/// <summary>
 		/// Starts buffered playback from a cancellable source. The codec owns the source after this call succeeds.
 		/// </summary>
@@ -117,6 +126,17 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		/// <param name="loadStandardCodecPatch">Whether to load the standard codec patch before streaming.</param>
 		private void StartBufferedAudioWorkers( ThreadStart producer, IBufferedAudioSource source, bool loadStandardCodecPatch )
 		{
+			Thread producerThread = new Thread( producer )
+			{
+				Priority = ThreadPriority.Highest
+			};
+
+			Thread consumerThread = new Thread( () => FileAudioConsumerWorker( loadStandardCodecPatch ) )
+			{
+				Priority = ThreadPriority.AboveNormal
+			};
+
+			this.fileAudioRingBuffer = new byte[ FileAudioRingBufferSize ];
 			ResetFileAudioBuffer();
 
 			this.stopFileAudioRequested = false;
@@ -124,19 +144,41 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 			this.fileAudioConsumerCompleted = false;
 			this.isFileAudioStreaming = true;
 			this.bufferedAudioSource = source;
+			this.fileAudioProducerThread = producerThread;
+			this.fileAudioConsumerThread = consumerThread;
 
-			this.fileAudioProducerThread = new Thread( producer )
+			bool producerStarted = false;
+			try
 			{
-				Priority = ThreadPriority.Highest
-			};
-
-			this.fileAudioConsumerThread = new Thread( () => FileAudioConsumerWorker( loadStandardCodecPatch ) )
+				producerThread.Start();
+				producerStarted = true;
+				consumerThread.Start();
+			}
+			catch
 			{
-				Priority = ThreadPriority.AboveNormal
-			};
+				this.stopFileAudioRequested = true;
+				this.fileAudioConsumerCompleted = true;
+				this.fileAudioConsumerThread = null!;
+				if( !producerStarted )
+				{
+					this.fileAudioProducerCompleted = true;
+					this.fileAudioProducerThread = null!;
+					this.fileAudioRingBuffer = null!;
+					this.bufferedAudioSource = null!;
+					this.isFileAudioStreaming = false;
+				}
 
-			this.fileAudioProducerThread.Start();
-			this.fileAudioConsumerThread.Start();
+				try
+				{
+					if( producerStarted ) source?.Cancel();
+				}
+				catch( Exception ex )
+				{
+					Debug.WriteLine( $"Error cancelling buffered audio source after worker startup failed: {ex}" );
+				}
+
+				throw;
+			}
 		}
 
 		/// <summary>
@@ -189,10 +231,9 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		/// <param name="source">The buffered audio source.</param>
 		private void BufferedAudioProducerWorker( IBufferedAudioSource source )
 		{
-			byte[] readBuffer = new byte[ FileAudioReadChunkSize ];
-
 			try
 			{
+				byte[] readBuffer = new byte[ FileAudioReadChunkSize ];
 				using Stream sourceStream = source.Open();
 
 				while( !this.stopFileAudioRequested )
@@ -241,10 +282,9 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		/// <param name="filePath">The path to the audio file.</param>
 		private void FileAudioProducerWorker( string filePath )
 		{
-			byte[] readBuffer = new byte[ FileAudioReadChunkSize ];
-
 			try
 			{
+				byte[] readBuffer = new byte[ FileAudioReadChunkSize ];
 				using Stream sourceStream = File.OpenRead( filePath );
 
 				SkipId3v2TagIfPresent( sourceStream, filePath );
@@ -282,13 +322,12 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		/// <param name="loadStandardCodecPatch">Whether to load the standard codec patch before streaming.</param>
 		private void FileAudioConsumerWorker( bool loadStandardCodecPatch )
 		{
-			byte[] consumeBuffer = new byte[ FileAudioWriteChunkSize ];
-
 			bool streamStarted = false;
 			bool initialPrefillSatisfied = false;
 
 			try
 			{
+				byte[] consumeBuffer = new byte[ FileAudioWriteChunkSize ];
 				StartStream( loadStandardCodecPatch );
 
 				streamStarted = true;
@@ -509,9 +548,24 @@ namespace HomeLabsOne.TinyCLR.Drivers.Decoder
 		/// </summary>
 		private void UpdateFileAudioStreamingState()
 		{
-			if( this.fileAudioProducerCompleted && this.fileAudioConsumerCompleted )
+			bool completed = false;
+			lock( this.fileAudioControlSync )
 			{
-				this.isFileAudioStreaming = false;
+				if( this.isFileAudioStreaming && this.fileAudioProducerCompleted && this.fileAudioConsumerCompleted )
+				{
+					this.fileAudioRingBuffer = null!;
+					this.bufferedAudioSource = null!;
+					this.fileAudioProducerThread = null!;
+					this.fileAudioConsumerThread = null!;
+					this.isFileAudioStreaming = false;
+					completed = true;
+				}
+			}
+
+			if( completed )
+			{
+				try { this.BufferedStreamCompleted?.Invoke(); }
+				catch( Exception ex ) { Debug.WriteLine( $"Buffered audio completion notification failed: {ex}" ); }
 			}
 		}
 	}
